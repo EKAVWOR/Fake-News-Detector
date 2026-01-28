@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10 col-xl-9">
+
+        <!-- Hero / intro -->
+        <div class="card card-glass mb-4">
+            <div class="card-body d-md-flex align-items-center justify-content-between gap-3">
+                <div>
+                    <h1 class="h3 mb-2 text-light">Check if a news article is likely fake or real</h1>
+                    <p class="text-muted mb-0">
+                        Paste any news headline or article below. A machine learning model will analyze the text
+                        and classify it as <span class="fw-semibold text-success">REAL</span> or
+                        <span class="fw-semibold text-danger">FAKE</span>.
+                    </p>
+                </div>
+                <div class="d-none d-md-block text-md-end">
+                    <div class="badge bg-primary-subtle text-primary-emphasis rounded-pill px-3 py-2 mb-1">
+                        Prototype model
+                    </div>
+                    <p class="small text-muted mb-0">
+                        TF‑IDF + ML classifier trained on labeled fake/real news.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input card -->
+        <div class="card card-glass">
+            <div class="card-body">
+                <form method="post" id="analyze-form" novalidate>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label for="news_text" class="form-label text-light mb-0">
+                            News text
+                        </label>
+                        <small id="char-count" class="text-muted"></small>
+                    </div>
+
+                    <textarea
+                      class="form-control textarea-app"
+                      id="news_text"
+                      name="news_text"
+                      rows="8"
+                      required
+                      placeholder="Paste a full article, a paragraph, or a headline here..."
+                    >{{ input_text }}</textarea>
+
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <small class="text-muted">
+                            Tip: more context (full paragraphs) usually produces more reliable predictions.
+                        </small>
+
+                        <div class="d-flex align-items-center gap-2">
+                            <!-- NEW CLEAR BUTTON -->
+                            <button
+                              type="button"
+                              class="btn btn-outline-light btn-sm"
+                              id="clear-btn"
+                            >
+                                Clear
+                            </button>
+
+                            <button
+                              type="submit"
+                              class="btn btn-primary d-inline-flex align-items-center"
+                              id="analyze-btn"
+                            >
+                                <span
+                                  class="spinner-border spinner-border-sm me-2 d-none"
+                                  role="status"
+                                  aria-hidden="true"
+                                  id="btn-spinner"
+                                ></span>
+                                <span id="btn-text">Analyze</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Error -->
+        {% if error %}
+            <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert" id="error-alert">
+                {{ error }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endif %}
+
+        <!-- Result -->
+        {% if prediction %}
+            <div class="card mt-4 result-card
+                {% if prediction == 'FAKE' %}
+                    border-danger-subtle result-fake
+                {% else %}
+                    border-success-subtle result-real
+                {% endif %}
+            " id="result-card">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+                        <div>
+                            <h2 class="h4 mb-1 text-light">Prediction</h2>
+                            <p class="mb-0 text-muted">
+                                This is an automated decision by a machine learning model.
+                            </p>
+                        </div>
+                        <div>
+                            <span class="badge fs-6 px-3 py-2
+                                {% if prediction == 'FAKE' %}
+                                    bg-danger-subtle text-danger-emphasis
+                                {% else %}
+                                    bg-success-subtle text-success-emphasis
+                                {% endif %}
+                            ">
+                                {{ prediction }}
+                            </span>
+                        </div>
+                    </div>
+
+                    {% if fake_prob is not none and real_prob is not none %}
+                        <div class="mb-3">
+                            <p class="small text-muted mb-2">Model confidence</p>
+
+                            <div class="mb-2">
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span>Fake</span>
+                                    <span>{{ fake_prob }}%</span>
+                                </div>
+                                <div class="progress progress-thin">
+                                    <div
+                                      class="progress-bar bg-danger"
+                                      role="progressbar"
+                                      style="width: {{ fake_prob }}%;"
+                                      aria-valuenow="{{ fake_prob }}"
+                                      aria-valuemin="0"
+                                      aria-valuemax="100"
+                                    ></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span>Real</span>
+                                    <span>{{ real_prob }}%</span>
+                                </div>
+                                <div class="progress progress-thin">
+                                    <div
+                                      class="progress-bar bg-success"
+                                      role="progressbar"
+                                      style="width: {{ real_prob }}%;"
+                                      aria-valuenow="{{ real_prob }}"
+                                      aria-valuemin="0"
+                                      aria-valuemax="100"
+                                    ></div>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <p class="small text-muted mb-3">
+                            Probability scores are not available for this model configuration.
+                            Only the predicted label is shown.
+                        </p>
+                    {% endif %}
+
+                    <div class="alert alert-warning bg-warning-subtle border-0 text-warning-emphasis small mb-0">
+                        <strong>Important:</strong> This tool can be wrong. It does not understand
+                        context, images, or sources. Always double‑check with trusted fact‑checking
+                        organizations and reputable news outlets.
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
